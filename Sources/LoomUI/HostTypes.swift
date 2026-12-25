@@ -60,10 +60,6 @@ public extension LoomView {
 
 public protocol LoomFocusProvider: LoomNativeTextInput, LoomFocusTargetProvider {}
 
-extension LoomSpinnerBinding {
-    public static var presentToast: ((LoomHostWindow, Bool, @escaping () -> Void) -> (() -> Void)?)?
-}
-
 extension LoomView {
     func moveActions(for e: Element) -> [LoomAccessibilityAction] {
         guard let (group, actions) = reorderActions(for: e) else { return [] }
