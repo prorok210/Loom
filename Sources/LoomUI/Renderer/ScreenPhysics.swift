@@ -21,6 +21,8 @@ extension Screen: LoomPhysicsHost {
     public var pixelsPerPoint: CGFloat { scale }
     public var usesPortableEffects: Bool { true }
     public var physicsTheme: LoomTheme { painter.palette.loomTheme }
+    public var isPhysicsFocused: Bool { painter.glass.keyWindow() }
+    public var hasPhysicsWindow: Bool { true }
 
     public func beginPhysicsLetters(_ element: Element) -> LoomPhysicsLetters? {
         let key = ObjectIdentifier(element)
