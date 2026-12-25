@@ -144,5 +144,35 @@ final class PortableSlotFadeTests: XCTestCase {
         pass(0.1)
         XCTAssertEqual(sheet.contentView.shownFrame.minY, 75, accuracy: 0.01, "the content moves with the sheet")
     }
+
+    func testSlotSurfaceAppliesUniformAndPerCornerRoundingWithoutChildFade() throws {
+        let source = """
+        state mode = 0
+        Media("slot").frame(width: 120, height: 80)
+            .cornerRadius(mode == 1 ? 14 : 0)
+            .corners(mode == 2 ? ["topLeading": 12, "bottomTrailing": 6] : nil)
+            .id("slot")
+        """
+        let bare = LoomHostView(frame: .zero)
+        let bareSlot = LoomViewSlot(bare)
+        let view = LoomView(document: try LoomCompiler.compile(source), context: LoomUIContext(theme: .light, localize: { $0 }),
+                            frame: window.root.bounds, trust: .app, rendersInitially: false)
+        view.media = { _, _ in bareSlot }
+        window.root.addSubview(view)
+        view.updateNow()
+        XCTAssertEqual(bare.cornerRadius, 0)
+        XCTAssertFalse(bare.masksToBounds)
+        XCTAssertEqual(bare.maskedCorners, .all)
+        view.runtime.set("mode", .int(1))
+        view.updateNow()
+        XCTAssertEqual(bare.cornerRadius, 14)
+        XCTAssertTrue(bare.masksToBounds)
+        XCTAssertEqual(bare.maskedCorners, .all)
+        view.runtime.set("mode", .int(2))
+        view.updateNow()
+        XCTAssertEqual(bare.cornerRadius, 12)
+        XCTAssertTrue(bare.masksToBounds)
+        XCTAssertEqual(bare.maskedCorners, [.layerMinXMinYCorner, .layerMaxXMaxYCorner])
+    }
 }
 #endif

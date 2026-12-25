@@ -7,8 +7,14 @@ enum LoomSlotSurface {
     static let maskName = "loom.slotFade"
 
     static func apply(_ element: Element, to host: LoomHost) {
+        guard let hostView = host.hostView else { return }
+        let plan = LoomSlotSurfacePlan(element.style)
+        let selected = plan.corners.map { CACornerMask(rawValue: $0.mask) } ?? .all
+        if hostView.maskedCorners != selected { hostView.maskedCorners = selected }
+        if hostView.cornerRadius != plan.cornerRadius { hostView.cornerRadius = plan.cornerRadius }
+        if hostView.masksToBounds != plan.masksToBounds { hostView.masksToBounds = plan.masksToBounds }
         guard let view = host.childHosts.first?.hostView else { return }
-        guard let fade = LoomSlotSurfacePlan(element.style).fade else {
+        guard let fade = plan.fade else {
             if let content = view.madeLayer, content.slotFade != nil { content.mask = nil }
             return
         }

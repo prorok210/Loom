@@ -16,7 +16,7 @@ extension LoomView {
             guard e.kind == .media, let change = changes[e.style.image] else { return }
             pendingChildViews.take(for: e)
             if change == .replaced, let control = releaseNativeControl(for: e) {
-                control.removeHostedView()
+                control.mountHost.removeFromSuperview()
                 releasedNatives.remove(e)
             }
             e.invalidateLayout()

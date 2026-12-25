@@ -1,4 +1,5 @@
 import Foundation
+import LoomCore
 import LoomGeometry
 
 public enum LoomHostedLayersPlan {
@@ -14,5 +15,29 @@ public enum LoomHostedLayersPlan {
     public static func shouldApplySampling(_ sampling: String?) -> Bool {
         guard let sampling else { return false }
         return !sampling.isEmpty
+    }
+
+    static func shouldNotifyPlayable(current: Bool?, next: Bool, retriggersWhenPlaying: Bool) -> Bool {
+        next != current || (next && retriggersWhenPlaying)
+    }
+
+    static func syncLayer(_ hosted: LoomHostedLayer, element: Element, bounds: CGRect, previousSize: inout CGSize?, scale: CGFloat,
+                          space: LoomColorSpace, theme: LoomTheme, curve: () -> LoomCurve? = { nil }) {
+        if let motion = hosted as? LoomHostedMotionLayer {
+            if previousSize != bounds.size {
+                let resizeCurve = previousSize == nil ? nil : curve().flatMap { $0.duration > 0 ? $0 : nil }
+                previousSize = bounds.size
+                motion.resize(to: bounds.size, curve: resizeCurve)
+            }
+        } else {
+            previousSize = bounds.size
+            if hosted.mountLayer.frame != bounds { hosted.mountLayer.frame = bounds }
+        }
+        hosted.update(element, size: bounds.size, scale: scale, space: space, theme: theme)
+    }
+
+    static func dispatchPlaybackEvent(_ event: Value, on element: Element, in runtime: LoomRuntime) {
+        guard let action = element.style.onChange else { return }
+        runtime.perform(action: action, on: element, arguments: [event])
     }
 }
